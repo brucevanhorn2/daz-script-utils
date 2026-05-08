@@ -1,0 +1,65 @@
+/*
+ * Copyright (C) 2025 Blue Moon Foundry Software
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+includeDir_oFILE = DzFile( getScriptFileName() );
+util_path = includeDir_oFILE.path() + "/DazCopilotUtils.dsa";
+include (util_path);
+
+function SetMorphSU() {
+
+    sFunctionName = 'SetMorphSU';
+
+    oScriptVars = init_script_utils(sFunctionName);
+
+    sMorphName  = oScriptVars['morph_name'];
+    fValue      = oScriptVars['value'];
+    sFigureName = oScriptVars['figure'];
+
+    var oFigure = null;
+
+    if (sFigureName != null && sFigureName != undefined) {
+        oFigure = Scene.findNodeByLabel(sFigureName);
+        if (oFigure == null) {
+            log_warning({'message': 'Figure not found by label: ' + sFigureName + ', falling back to primary selection.'});
+        }
+    }
+
+    if (oFigure == null) {
+        oFigure = getRootNode(Scene.getPrimarySelection());
+    }
+
+    if (oFigure == null) {
+        log_failure_event('No figure found. Select a figure or specify --figure.');
+        close_script_utils();
+        return;
+    }
+
+    var oMorphProp = oFigure.findProperty(sMorphName);
+
+    if (oMorphProp == null) {
+        log_failure_event('Morph property not found on figure: ' + sMorphName);
+        close_script_utils();
+        return;
+    }
+
+    oMorphProp.setValue(fValue);
+    log_success_event('Set morph "' + sMorphName + '" = ' + fValue + ' on ' + oFigure.getLabel());
+
+    close_script_utils();
+}
+
+SetMorphSU();

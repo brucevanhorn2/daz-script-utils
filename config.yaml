@@ -740,3 +740,128 @@ commands:
         help: "If set, show a message box at each angle instead of rendering."
         ui:
           widget: "checkbox"
+
+  - name: "set-morph"
+    class: "vangard.commands.SetMorphSU.SetMorphSU"
+    help: "Set a single morph slider value on a DAZ Studio figure"
+    arguments:
+      - names: ["morph_name"]
+        dest: "morph_name"
+        type: "str"
+        required: true
+        help: "Name of the morph property to set (e.g., 'Cheekbone Size')"
+        ui:
+          widget: "text"
+          placeholder: "e.g., Cheekbone Size"
+      - names: ["value"]
+        dest: "value"
+        type: "float"
+        required: true
+        help: "Value to set (typically 0.0 to 1.0)"
+        ui:
+          widget: "slider"
+          min: 0.0
+          max: 1.0
+          step: 0.01
+          show_value: true
+      - names: ["-f", "--figure"]
+        dest: "figure"
+        type: "str"
+        default: null
+        help: "Label of the figure node. If not specified, the primary selection is used."
+        ui:
+          widget: "text"
+          placeholder: "Figure node name (optional)"
+
+  - name: "set-morphs"
+    class: "vangard.commands.SetMorphsSU.SetMorphsSU"
+    help: "Set multiple morph slider values on a DAZ Studio figure from a JSON file"
+    arguments:
+      - names: ["morphs_file"]
+        dest: "morphs_file"
+        type: "str"
+        required: true
+        help: "Path to a JSON file mapping morph property names to values, e.g. {\"Cheekbone Size\": 0.8}"
+        ui:
+          widget: "file-picker"
+          placeholder: "e.g., C:/path/to/morphs.json"
+      - names: ["-f", "--figure"]
+        dest: "figure"
+        type: "str"
+        default: null
+        help: "Label of the figure node. If not specified, the primary selection is used."
+        ui:
+          widget: "text"
+          placeholder: "Figure node name (optional)"
+
+  - name: "configure-light"
+    class: "vangard.commands.ConfigureLightSU.ConfigureLightSU"
+    help: "Add and configure an Iray light in the DAZ Studio scene"
+    arguments:
+      - names: ["-n", "--name"]
+        dest: "name"
+        type: "str"
+        default: "Vangard Light"
+        help: "Name label for the light node"
+        ui:
+          widget: "text"
+          placeholder: "e.g., Key Light"
+      - names: ["-t", "--type"]
+        dest: "type"
+        type: "str"
+        default: "distant"
+        help: "Light type: distant (directional), spot, or point"
+        ui:
+          widget: "combo"
+          options: ["distant", "spot", "point"]
+      - names: ["-k", "--color-temp"]
+        dest: "color_temp"
+        type: "int"
+        default: 5500
+        help: "Color temperature in Kelvin (e.g., 3200=tungsten, 5500=daylight, 6500=overcast)"
+        ui:
+          widget: "slider"
+          min: 1000
+          max: 12000
+          step: 100
+          show_value: true
+      - names: ["-i", "--intensity"]
+        dest: "intensity"
+        type: "float"
+        default: 1.0
+        help: "Light intensity multiplier"
+        ui:
+          widget: "slider"
+          min: 0.0
+          max: 100.0
+          step: 0.5
+          show_value: true
+      - names: ["-az", "--azimuth"]
+        dest: "azimuth"
+        type: "float"
+        default: 0.0
+        help: "Azimuth in degrees: Y-axis rotation controlling compass direction (0-360)"
+        ui:
+          widget: "slider"
+          min: 0.0
+          max: 360.0
+          step: 1.0
+          show_value: true
+      - names: ["-al", "--altitude"]
+        dest: "altitude"
+        type: "float"
+        default: 45.0
+        help: "Altitude in degrees: 0 = horizon level, 90 = directly overhead"
+        ui:
+          widget: "slider"
+          min: -90.0
+          max: 90.0
+          step: 1.0
+          show_value: true
+      - names: ["-r", "--replace"]
+        dest: "replace"
+        action: "store_true"
+        default: false
+        help: "If set, delete any existing light with the same name before creating the new one"
+        ui:
+          widget: "checkbox"

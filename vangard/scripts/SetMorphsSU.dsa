@@ -1,0 +1,81 @@
+/*
+ * Copyright (C) 2025 Blue Moon Foundry Software
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+includeDir_oFILE = DzFile( getScriptFileName() );
+util_path = includeDir_oFILE.path() + "/DazCopilotUtils.dsa";
+include (util_path);
+
+function SetMorphsSU() {
+
+    sFunctionName = 'SetMorphsSU';
+
+    oScriptVars = init_script_utils(sFunctionName);
+
+    sMorphsFile = oScriptVars['morphs_file'];
+    sFigureName = oScriptVars['figure'];
+
+    var oFigure = null;
+
+    if (sFigureName != null && sFigureName != undefined) {
+        oFigure = Scene.findNodeByLabel(sFigureName);
+        if (oFigure == null) {
+            log_warning({'message': 'Figure not found by label: ' + sFigureName + ', falling back to primary selection.'});
+        }
+    }
+
+    if (oFigure == null) {
+        oFigure = getRootNode(Scene.getPrimarySelection());
+    }
+
+    if (oFigure == null) {
+        log_failure_event('No figure found. Select a figure or specify --figure.');
+        close_script_utils();
+        return;
+    }
+
+    var oMorphData = readFromFileAsJson(sMorphsFile);
+
+    if (oMorphData == null) {
+        log_failure_event('Could not read morphs file: ' + sMorphsFile);
+        close_script_utils();
+        return;
+    }
+
+    var aKeys = Object.keys(oMorphData);
+    var nSet = 0;
+    var nFailed = 0;
+
+    for (var i = 0; i < aKeys.length; i++) {
+        var sKey = aKeys[i];
+        var fVal = oMorphData[sKey];
+        var oProp = oFigure.findProperty(sKey);
+
+        if (oProp != null) {
+            oProp.setValue(fVal);
+            nSet++;
+        } else {
+            log_warning({'message': 'Morph not found on figure: ' + sKey});
+            nFailed++;
+        }
+    }
+
+    log_success_event('Applied ' + nSet + ' morphs on ' + oFigure.getLabel() + ' (' + nFailed + ' not found)');
+
+    close_script_utils();
+}
+
+SetMorphsSU();

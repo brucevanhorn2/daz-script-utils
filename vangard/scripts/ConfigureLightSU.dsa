@@ -1,0 +1,92 @@
+/*
+ * Copyright (C) 2025 Blue Moon Foundry Software
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+includeDir_oFILE = DzFile( getScriptFileName() );
+util_path = includeDir_oFILE.path() + "/DazCopilotUtils.dsa";
+include (util_path);
+
+function ConfigureLightSU() {
+
+    sFunctionName = 'ConfigureLightSU';
+
+    oScriptVars = init_script_utils(sFunctionName);
+
+    sLightName  = oScriptVars['name']       != undefined ? oScriptVars['name']       : 'Vangard Light';
+    sLightType  = oScriptVars['type']       != undefined ? oScriptVars['type']       : 'distant';
+    nColorTemp  = oScriptVars['color_temp'] != undefined ? oScriptVars['color_temp'] : 5500;
+    fIntensity  = oScriptVars['intensity']  != undefined ? oScriptVars['intensity']  : 1.0;
+    fAzimuth    = oScriptVars['azimuth']    != undefined ? oScriptVars['azimuth']    : 0.0;
+    fAltitude   = oScriptVars['altitude']   != undefined ? oScriptVars['altitude']   : 45.0;
+    bReplace    = oScriptVars['replace']    != undefined ? oScriptVars['replace']    : false;
+
+    // Remove existing light with the same name if --replace is set
+    if (bReplace) {
+        var oExisting = Scene.findNodeByLabel(sLightName);
+        if (oExisting != null) {
+            Scene.removeNode(oExisting);
+            log_info({'message': 'Removed existing light: ' + sLightName});
+        }
+    }
+
+    // Create the appropriate light type
+    var oLight = null;
+
+    if (sLightType == 'spot') {
+        oLight = new DzSpotLight();
+    } else if (sLightType == 'point') {
+        oLight = new DzPointLight();
+    } else {
+        // Default: distant (directional) light
+        oLight = new DzDistantLight();
+    }
+
+    oLight.setLabel(sLightName);
+    Scene.addNode(oLight);
+
+    // Set color temperature: enable temperature mode then set Kelvin value
+    var oEnableTemp = oLight.findProperty('Enable Temperature');
+    if (oEnableTemp != null) {
+        oEnableTemp.setValue(true);
+    }
+
+    var oColorTemp = oLight.findProperty('Color Temperature');
+    if (oColorTemp != null) {
+        oColorTemp.setValue(nColorTemp);
+    }
+
+    // Set intensity
+    var oIntensity = oLight.findProperty('Intensity');
+    if (oIntensity != null) {
+        oIntensity.setValue(fIntensity);
+    }
+
+    // Position the light via azimuth (Y rotation) and altitude (X rotation).
+    // Altitude 90 = directly overhead, 0 = horizon level.
+    // X rotation of -90 points the light straight down (overhead source).
+    oLight.getYRotControl().setValue(fAzimuth);
+    oLight.getXRotControl().setValue(-(90.0 - fAltitude));
+
+    log_success_event(
+        'Created ' + sLightType + ' light "' + sLightName + '" at ' +
+        fAzimuth + 'deg azimuth, ' + fAltitude + 'deg altitude, ' +
+        nColorTemp + 'K, intensity ' + fIntensity
+    );
+
+    close_script_utils();
+}
+
+ConfigureLightSU();
